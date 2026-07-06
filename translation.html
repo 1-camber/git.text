@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>智能翻译 · 中译英 (AI 可配置)</title>
+
+    <style>
+        /* ===== 全局样式 ===== */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --primary: #4f6ef7;
+            --primary-light: #6b86fa;
+            --primary-dark: #3a56d4;
+            --primary-bg: #eef1ff;
+            --bg: #f4f6fc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-secondary: #64748b;
+            --text-light: #94a3b8;
+            --border: #e2e8f0;
+            --shadow: 0 12px 40px rgba(79, 110, 247, 0.12);
+            --radius: 20px;
+            --radius-sm: 12px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --modal-overlay: rgba(0, 0, 0, 0.4);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .app {
+            max-width: 760px;
+            width: 100%;
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 36px 32px 28px;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        @media (max-width: 520px) {
+            .app {
+                padding: 24px 16px 20px;
+            }
+        }
+
+        /* ===== 头部 ===== */
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .header-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--primary-bg);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            flex-shrink: 0;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header .sub {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 400;
+            margin-left: auto;
+            background: var(--bg);
+            padding: 4px 16px;
+            border-radius: 40px;
+            -webkit-text-fill-color: var(--text-secondary);
+        }
+
+        .header .settings-trigger {
+            background: none;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 8px;
+            transition: var(--transition);
+            color: var(--text-secondary);
+            line-height: 1;
+        }
+        .header .settings-trigger:hover {
+            background: var(--bg);
+            color: var(--primary);
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 20px;
+            }
+            .header .sub {
+                font-size: 12px;
+                padding: 2px 12px;
+            }
+            .header-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 22px;
+            }
+        }
+
+        /* ===== 语言方向 ===== */
+        .lang-direction {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .lang-direction .arrow {
+            color: var(--primary);
+            font-size: 18px;
+        }
+
+        .lang-badge {
+            background: var(--primary-bg);
+            color: var(--primary-dark);
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .lang-badge.ai-badge {
+            background: #e6f7e6;
+            color: #1a7a3a;
+            font-size: 11px;
+            padding: 2px 10px;
+            margin-left: 6px;
+        }
+
+        /* ===== 输入区域 ===== */
+        .input-area {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .input-area textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 18px 20px;
+            font-size: 18px;
+            line-height: 1.7;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+            color: var(--text);
+            resize: vertical;
+            transition: var(--transition);
+            font-family: inherit;
+            outline: none;
+        }
+
+        .input-area textarea:focus {
+            border-color: var(--primary);
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(79, 110, 247, 0.10);
+        }
+
+        .input-area textarea::placeholder {
+            color: var(--text-light);
+            font-size: 16px;
+        }
+
+        .input-area .char-count {
+            position: absolute;
+            bottom: 10px;
+            right: 14px;
+            font-size: 13px;
+            color: var(--text-light);
+            background: rgba(255, 255, 255, 0.85);
+            padding: 0 10px;
+            border-radius: 10px;
+            pointer-events: none;
+            transition: var(--transition);
+        }
+
+        .input-area .char-count.warning {
+            color: #e74c3c;
+        }
+
+        /* ===== 按钮行 ===== */
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 28px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+            outline: none;
+            flex: 0 0 auto;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(79, 110, 247, 0.30);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 2px solid var(--border);
+            padding: 10px 18px;
+            flex: 0 0 auto;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--primary-bg);
+        }
+
+        .btn-outline:active {
+            transform: scale(0.96);
+        }
+
+        .btn-icon {
+            font-size: 18px;
+            line-height: 1;
+        }
+
+        .shortcut-hint {
+            font-size: 13px;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-left: 4px;
+        }
+
+        .shortcut-hint kbd {
+            background: var(--bg);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-family: inherit;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 480px) {
+            .actions {
+                flex-direction: column;
+            }
+            .btn-primary {
+                flex: none;
+                width: 100%;
+            }
+            .shortcut-hint {
+                display: none;
+            }
+            .btn-outline {
+                padding: 10px 14px;
+            }
+        }
+
+        /* ===== 结果区域 ===== */
+        .result-area {
+            background: var(--bg);
+            border-radius: var(--radius-sm);
+            padding: 20px 22px;
+            min-height: 70px;
+            position: relative;
+            border: 2px dashed transparent;
+            transition: var(--transition);
+            margin-top: 4px;
+        }
+
+        .result-area.has-result {
+            border-color: var(--primary);
+            background: #ffffff;
+            border-style: solid;
+        }
+
+        .result-area .placeholder {
+            color: var(--text-light);
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+            min-height: 50px;
+        }
+
+        .result-area .placeholder span {
+            font-size: 28px;
+        }
+
+        .result-area .result-text {
+            font-size: 20px;
+            line-height: 1.7;
+            word-break: break-word;
+            color: var(--text);
+            padding-right: 60px;
+            min-height: 30px;
+        }
+
+        .result-area .result-text .translated-word {
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+
+        .result-actions {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            display: flex;
+            gap: 8px;
+            opacity: 0;
+            transition: var(--transition);
+            pointer-events: none;
+        }
+
+        .result-area.has-result .result-actions {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .result-actions .btn-icon-only {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 50%;
+            background: var(--bg);
+            color: var(--text-secondary);
+            font-size: 18px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .result-actions .btn-icon-only:hover {
+            background: var(--primary-bg);
+            color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .result-actions .btn-icon-only:active {
+            transform: scale(0.92);
+        }
+
+        .loading-dots {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 0;
+        }
+
+        .loading-dots.active {
+            display: flex;
+        }
+
+        .loading-dots .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--primary);
+            animation: dot-bounce 1.2s infinite ease-in-out;
+        }
+
+        .loading-dots .dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        .loading-dots .dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes dot-bounce {
+            0%,
+            80%,
+            100% {
+                transform: scale(0.6);
+                opacity: 0.4;
+            }
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .error-msg {
+            color: #e74c3c;
+            font-size: 15px;
+            padding: 8px 0;
+            display: none;
+        }
+
+        .error-msg.visible {
+            display: block;
+        }
+
+        /* ===== 历史记录 ===== */
+        .history {
+            margin-top: 28px;
+            border-top: 1px solid var(--border);
+            padding-top: 20px;
+        }
+
+        .history-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .history-header h3 {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .history-header .clear-history {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 13px;
+            cursor: pointer;
+            padding: 4px 10px;
+            border-radius: 6px;
+            transition: var(--transition);
+        }
+
+        .history-header .clear-history:hover {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 160px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .history-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .history-list::-webkit-scrollbar-track {
+            background: var(--bg);
+            border-radius: 10px;
+        }
+
+        .history-list::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 10px;
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            background: var(--bg);
+            border-radius: 10px;
+            font-size: 14px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .history-item:hover {
+            background: var(--primary-bg);
+        }
+
+        .history-item .h-source {
+            color: var(--text-secondary);
+            flex: 0 0 40%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .history-item .h-target {
+            color: var(--text);
+            font-weight: 500;
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .history-item .h-arrow {
+            color: var(--text-light);
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .history-empty {
+            color: var(--text-light);
+            font-size: 14px;
+            padding: 12px 0;
+            text-align: center;
+        }
+
+        /* ===== Toast ===== */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: #1e293b;
+            color: #fff;
+            padding: 10px 28px;
+            border-radius: 40px;
+            font-size: 15px;
+            font-weight: 500;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.20);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+            z-index: 999;
+            max-width: 90%;
+            text-align: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+            pointer-events: auto;
+        }
+
+        /* ===== 设置模态框 ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--modal-overlay);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal {
+            background: #fff;
+            max-width: 560px;
+            width: 100%;
+            border-radius: var(--radius);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.20);
+            padding: 32px 30px 28px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalSlide 0.3s ease;
+        }
+
+        @keyframes modalSlide {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .modal-header h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            line-height: 1;
+            cursor: pointer;
+            color: var(--text-light);
+            padding: 0 6px;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            color: var(--text);
+            transform: rotate(90deg);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .form-group .help-text {
+            font-size: 13px;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="password"],
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 15px;
+            transition: var(--transition);
+            background: var(--bg);
+            outline: none;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--primary);
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(79, 110, 247, 0.08);
+        }
+
+        .form-group .toggle-wrap {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 8px 0;
+        }
+
+        .toggle {
+            position: relative;
+            width: 48px;
+            height: 28px;
+            background: #cbd5e1;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        .toggle.active {
+            background: var(--primary);
+        }
+
+        .toggle .toggle-knob {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 22px;
+            height: 22px;
+            background: white;
+            border-radius: 50%;
+            transition: var(--transition);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+        }
+
+        .toggle.active .toggle-knob {
+            left: 23px;
+        }
+
+        .toggle-label {
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 24px;
+            border-top: 1px solid var(--border);
+            padding-top: 24px;
+        }
+
+        .btn-secondary {
+            background: var(--bg);
+            color: var(--text);
+            border: 2px solid var(--border);
+            padding: 10px 24px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 15px;
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .btn-success {
+            background: #22a65e;
+            color: #fff;
+            padding: 10px 28px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 15px;
+        }
+
+        .btn-success:hover {
+            background: #1a8a4e;
+            transform: translateY(-1px);
+        }
+
+        .btn-danger-outline {
+            background: transparent;
+            color: #dc2626;
+            border: 2px solid #fecaca;
+            padding: 10px 20px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 15px;
+        }
+
+        .btn-danger-outline:hover {
+            background: #fee2e2;
+            border-color: #dc2626;
+        }
+
+        .test-result {
+            font-size: 14px;
+            margin-top: 6px;
+            padding: 6px 12px;
+            border-radius: 6px;
+        }
+
+        .test-result.success {
+            color: #16a34a;
+            background: #dcfce7;
+        }
+
+        .test-result.error {
+            color: #dc2626;
+            background: #fee2e2;
+        }
+
+        @media (max-width: 480px) {
+            .modal {
+                padding: 24px 16px 20px;
+            }
+            .form-actions {
+                flex-wrap: wrap;
+            }
+            .form-actions .btn {
+                flex: 1;
+                min-width: 100px;
+            }
+        }
+
+        /* ===== 响应式微调 ===== */
+        @media (max-width: 400px) {
+            .app {
+                padding: 16px 10px 14px;
+            }
+            .input-area textarea {
+                font-size: 16px;
+                padding: 14px 16px;
+                min-height: 80px;
+            }
+            .result-area .result-text {
+                font-size: 17px;
+                padding-right: 48px;
+            }
+            .header-icon {
+                width: 36px;
+                height: 36px;
+                font-size: 20px;
+            }
+            .lang-direction {
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ===== 主应用 ===== -->
+    <div class="app" role="main">
+
+        <!-- 头部 -->
+        <header class="header">
+            <div class="header-icon" aria-hidden="true">🀄</div>
+            <h1>智能翻译</h1>
+            <span class="sub">中 → 英</span>
+            <button class="settings-trigger" id="settingsTrigger" aria-label="打开设置" title="设置 AI 翻译">⚙️</button>
+        </header>
+
+        <!-- 语言方向 + AI 状态 -->
+        <div class="lang-direction">
+            <span class="lang-badge">中文</span>
+            <span class="arrow">→</span>
+            <span class="lang-badge">English</span>
+            <span class="lang-badge ai-badge" id="aiStatusBadge">⚡ AI 关</span>
+        </div>
+
+        <!-- 输入区域 -->
+        <div class="input-area">
+            <textarea id="sourceInput" placeholder="请输入要翻译的汉字或中文句子…" rows="3" maxlength="500" aria-label="输入待翻译的中文文本"></textarea>
+            <span class="char-count" id="charCount">0 / 500</span>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="actions">
+            <button class="btn btn-primary" id="translateBtn">
+                <span class="btn-icon">🌐</span>
+                翻译
+                <span class="shortcut-hint">
+                    <kbd>Enter</kbd>
+                </span>
+            </button>
+            <button class="btn btn-outline" id="clearBtn" title="清空输入">
+                <span class="btn-icon">✕</span>
+                清空
+            </button>
+        </div>
+
+        <!-- 结果区域 -->
+        <div class="result-area" id="resultArea">
+            <div class="placeholder" id="placeholder">
+                <span>📝</span>
+                翻译结果将显示在这里
+            </div>
+            <div class="loading-dots" id="loadingDots">
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+            </div>
+            <div class="result-text" id="resultText" style="display:none;"></div>
+            <div class="error-msg" id="errorMsg"></div>
+            <div class="result-actions" id="resultActions">
+                <button class="btn-icon-only" id="copyBtn" title="复制结果" aria-label="复制翻译结果">📋</button>
+                <button class="btn-icon-only" id="speakBtn" title="朗读结果" aria-label="朗读翻译结果">🔊</button>
+            </div>
+        </div>
+
+        <!-- 历史记录 -->
+        <section class="history" id="historySection">
+            <div class="history-header">
+                <h3>📜 翻译历史</h3>
+                <button class="clear-history" id="clearHistoryBtn">清空全部</button>
+            </div>
+            <div class="history-list" id="historyList">
+                <div class="history-empty">暂无历史记录</div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ===== 设置模态框 ===== -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>⚙️ 翻译设置</h2>
+                <button class="modal-close" id="modalCloseBtn" aria-label="关闭设置">✕</button>
+            </div>
+
+            <!-- AI 开关 -->
+            <div class="form-group">
+                <label>翻译引擎</label>
+                <div class="toggle-wrap">
+                    <div class="toggle" id="aiToggle" role="button" tabindex="0" aria-label="启用 AI 翻译">
+                        <div class="toggle-knob"></div>
+                    </div>
+                    <span class="toggle-label" id="toggleLabel">使用 AI 翻译（关闭时使用 MyMemory）</span>
+                </div>
+                <div class="help-text">启用后，将使用您配置的 AI API 进行翻译；关闭则使用免费 MyMemory 服务。</div>
+            </div>
+
+            <!-- API 配置 -->
+            <div id="aiSettingsGroup">
+                <div class="form-group">
+                    <label for="apiKeyInput">API 密钥 <span style="color:#e74c3c;">*</span></label>
+                    <input type="password" id="apiKeyInput" placeholder="sk-..." autocomplete="off" />
+                    <div class="help-text">您的 API 密钥仅保存在本地浏览器中，请妥善保管。</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="apiBaseInput">API 端点 URL</label>
+                    <input type="text" id="apiBaseInput" placeholder="https://api.openai.com/v1/chat/completions" />
+                    <div class="help-text">兼容 OpenAI 格式的端点，如 DeepSeek 等。</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="modelInput">模型名称</label>
+                    <input type="text" id="modelInput" placeholder="gpt-3.5-turbo" />
+                    <div class="help-text">例如：gpt-3.5-turbo, deepseek-chat, claude-3-sonnet 等。</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="systemPromptInput">系统提示词（可选）</label>
+                    <input type="text" id="systemPromptInput" placeholder="你是一个专业的中译英翻译助手" />
+                    <div class="help-text">定制翻译风格或指令。</div>
+                </div>
+
+                <div class="form-group">
+                    <button class="btn-secondary" id="testConnectionBtn" style="width:100%;">🔌 测试连接</button>
+                    <div id="testResult" class="test-result" style="display:none;"></div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn-danger-outline" id="resetSettingsBtn">重置默认</button>
+                <button class="btn-success" id="saveSettingsBtn">💾 保存设置</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Toast ===== -->
+    <div class="toast" id="toast"></div>
+
+    <!-- ===== JavaScript ===== -->
+    <script>
+        (function() {
+            'use strict';
+
+            // ----- DOM 引用 -----
+            const sourceInput = document.getElementById('sourceInput');
+            const translateBtn = document.getElementById('translateBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const resultArea = document.getElementById('resultArea');
+            const placeholder = document.getElementById('placeholder');
+            const resultText = document.getElementById('resultText');
+            const loadingDots = document.getElementById('loadingDots');
+            const errorMsg = document.getElementById('errorMsg');
+            const resultActions = document.getElementById('resultActions');
+            const copyBtn = document.getElementById('copyBtn');
+            const speakBtn = document.getElementById('speakBtn');
+            const charCount = document.getElementById('charCount');
+            const historyList = document.getElementById('historyList');
+            const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+            const toast = document.getElementById('toast');
+
+            // 设置相关
+            const settingsTrigger = document.getElementById('settingsTrigger');
+            const settingsModal = document.getElementById('settingsModal');
+            const modalCloseBtn = document.getElementById('modalCloseBtn');
+            const aiToggle = document.getElementById('aiToggle');
+            const toggleLabel = document.getElementById('toggleLabel');
+            const apiKeyInput = document.getElementById('apiKeyInput');
+            const apiBaseInput = document.getElementById('apiBaseInput');
+            const modelInput = document.getElementById('modelInput');
+            const systemPromptInput = document.getElementById('systemPromptInput');
+            const testConnectionBtn = document.getElementById('testConnectionBtn');
+            const testResult = document.getElementById('testResult');
+            const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+            const resetSettingsBtn = document.getElementById('resetSettingsBtn');
+            const aiStatusBadge = document.getElementById('aiStatusBadge');
+            const aiSettingsGroup = document.getElementById('aiSettingsGroup');
+
+            // ----- 状态 -----
+            let currentResult = '';
+            let isTranslating = false;
+            let toastTimer = null;
+
+            // ----- 设置默认值 -----
+            const DEFAULTS = {
+                useAI: false,
+                apiKey: '',
+                apiBase: 'https://api.openai.com/v1/chat/completions',
+                model: 'gpt-3.5-turbo',
+                systemPrompt: '你是一个专业的中译英翻译助手，请将中文翻译为自然流畅的英文，只输出翻译结果，不要附加任何解释。'
+            };
+
+            // 当前配置
+            let config = { ...DEFAULTS };
+
+            // ----- 存储键 -----
+            const CONFIG_KEY = 'ai_translate_config';
+
+            // ----- 工具函数 -----
+
+            function showToast(message, duration = 2200) {
+                if (toastTimer) {
+                    clearTimeout(toastTimer);
+                    toast.classList.remove('show');
+                }
+                void toast.offsetWidth;
+                toast.textContent = message;
+                toast.classList.add('show');
+                toastTimer = setTimeout(() => {
+                    toast.classList.remove('show');
+                    toastTimer = null;
+                }, duration);
+            }
+
+            function updateCharCount() {
+                const len = sourceInput.value.length;
+                const max = sourceInput.maxLength || 500;
+                charCount.textContent = `${len} / ${max}`;
+                charCount.classList.toggle('warning', len > max * 0.9);
+            }
+
+            function hideResult() {
+                placeholder.style.display = 'flex';
+                resultText.style.display = 'none';
+                resultText.textContent = '';
+                resultArea.classList.remove('has-result');
+                errorMsg.classList.remove('visible');
+                errorMsg.textContent = '';
+                loadingDots.classList.remove('active');
+                currentResult = '';
+            }
+
+            function showResult(text) {
+                placeholder.style.display = 'none';
+                resultText.style.display = 'block';
+                resultText.innerHTML = text;
+                resultArea.classList.add('has-result');
+                errorMsg.classList.remove('visible');
+                loadingDots.classList.remove('active');
+                currentResult = text;
+            }
+
+            function showLoading() {
+                placeholder.style.display = 'none';
+                resultText.style.display = 'none';
+                errorMsg.classList.remove('visible');
+                loadingDots.classList.add('active');
+                resultArea.classList.remove('has-result');
+            }
+
+            function showError(msg) {
+                placeholder.style.display = 'none';
+                resultText.style.display = 'none';
+                loadingDots.classList.remove('active');
+                errorMsg.textContent = msg;
+                errorMsg.classList.add('visible');
+                resultArea.classList.remove('has-result');
+                currentResult = '';
+            }
+
+            // ----- 配置管理 -----
+
+            function loadConfig() {
+                try {
+                    const raw = localStorage.getItem(CONFIG_KEY);
+                    if (raw) {
+                        const saved = JSON.parse(raw);
+                        config = { ...DEFAULTS, ...saved };
+                    } else {
+                        config = { ...DEFAULTS };
+                    }
+                } catch (_) {
+                    config = { ...DEFAULTS };
+                }
+                // 确保布尔值正确
+                config.useAI = !!config.useAI;
+                applyConfigToUI();
+            }
+
+            function saveConfig() {
+                try {
+                    localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+                } catch (_) { /* ignore */ }
+                applyConfigToUI();
+                updateAIStatus();
+                showToast('✅ 设置已保存');
+            }
+
+            function applyConfigToUI() {
+                aiToggle.classList.toggle('active', config.useAI);
+                toggleLabel.textContent = config.useAI ? '使用 AI 翻译（已开启）' : '使用 AI 翻译（关闭时使用 MyMemory）';
+                apiKeyInput.value = config.apiKey || '';
+                apiBaseInput.value = config.apiBase || DEFAULTS.apiBase;
+                modelInput.value = config.model || DEFAULTS.model;
+                systemPromptInput.value = config.systemPrompt || DEFAULTS.systemPrompt;
+                // 显示/隐藏AI配置组
+                aiSettingsGroup.style.display = config.useAI ? 'block' : 'none';
+                updateAIStatus();
+            }
+
+            function updateAIStatus() {
+                aiStatusBadge.textContent = config.useAI ? '⚡ AI 开' : '⚡ AI 关';
+                aiStatusBadge.style.background = config.useAI ? '#e6f7e6' : '#f0f0f0';
+                aiStatusBadge.style.color = config.useAI ? '#1a7a3a' : '#666';
+            }
+
+            function resetConfig() {
+                config = { ...DEFAULTS };
+                saveConfig();
+                applyConfigToUI();
+                showToast('已重置为默认设置');
+            }
+
+            // ----- AI 翻译核心 -----
+
+            async function translateWithAI(text) {
+                if (!config.apiKey || config.apiKey.trim() === '') {
+                    throw new Error('请先配置 API 密钥');
+                }
+
+                const endpoint = config.apiBase || DEFAULTS.apiBase;
+                const model = config.model || DEFAULTS.model;
+                const systemPrompt = config.systemPrompt || DEFAULTS.systemPrompt;
+
+                const payload = {
+                    model: model,
+                    messages: [
+                        { role: 'system', content: systemPrompt },
+                        { role: 'user', content: text }
+                    ],
+                    temperature: 0.3,
+                    max_tokens: 500
+                };
+
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${config.apiKey.trim()}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    let errMsg = `HTTP ${response.status}`;
+                    try {
+                        const errData = await response.json();
+                        if (errData.error && errData.error.message) {
+                            errMsg = errData.error.message;
+                        } else if (errData.message) {
+                            errMsg = errData.message;
+                        }
+                    } catch (_) { /* ignore */ }
+                    throw new Error(`API 请求失败: ${errMsg}`);
+                }
+
+                const data = await response.json();
+                if (data.choices && data.choices.length > 0) {
+                    const content = data.choices[0].message.content;
+                    if (content) {
+                        return content.trim();
+                    }
+                }
+                throw new Error('未收到有效的翻译结果');
+            }
+
+            // ----- MyMemory 翻译 (备选) -----
+
+            async function translateWithMyMemory(text) {
+                const url =
+                    `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=zh-CN|en-US`;
+                const response = await fetch(url);
+                if (!response.ok) {
+                    throw new Error(`MyMemory HTTP ${response.status}`);
+                }
+                const data = await response.json();
+                if (data.responseStatus === 200) {
+                    const translated = data.responseData.translatedText;
+                    if (!translated || translated === text) {
+                        throw new Error('未能翻译该文本，请检查输入');
+                    }
+                    return translated;
+                } else {
+                    throw new Error(data.responseDetails || 'MyMemory 返回错误');
+                }
+            }
+
+            // ----- 统一翻译入口 -----
+
+            async function performTranslation() {
+                const text = sourceInput.value.trim();
+                if (!text) {
+                    showError('请先输入要翻译的中文内容');
+                    sourceInput.focus();
+                    return;
+                }
+
+                if (isTranslating) return;
+                isTranslating = true;
+                translateBtn.disabled = true;
+                translateBtn.innerHTML = '<span class="btn-icon">⏳</span> 翻译中…';
+                showLoading();
+
+                try {
+                    let result;
+                    if (config.useAI) {
+                        result = await translateWithAI(text);
+                    } else {
+                        result = await translateWithMyMemory(text);
+                    }
+                    // 显示结果
+                    showResult(result);
+                    // 保存历史
+                    addHistory(text, result);
+                } catch (err) {
+                    console.error('翻译错误:', err);
+                    showError(err.message || '翻译失败，请重试');
+                } finally {
+                    isTranslating = false;
+                    translateBtn.disabled = false;
+                    translateBtn.innerHTML = '<span class="btn-icon">🌐</span> 翻译 <span class="shortcut-hint"><kbd>Enter</kbd></span>';
+                }
+            }
+
+            // ----- 历史管理 -----
+
+            function getHistory() {
+                try {
+                    const raw = localStorage.getItem('han_translate_history');
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed)) return parsed;
+                    }
+                } catch (_) { /* ignore */ }
+                return [];
+            }
+
+            function saveHistory(history) {
+                try {
+                    localStorage.setItem('han_translate_history', JSON.stringify(history));
+                } catch (_) { /* ignore */ }
+            }
+
+            function addHistory(source, target) {
+                if (!source || !target) return;
+                const history = getHistory();
+                if (history.length > 0 && history[0].source === source && history[0].target === target) return;
+                history.unshift({ source, target, time: Date.now() });
+                if (history.length > 30) history.length = 30;
+                saveHistory(history);
+                renderHistory();
+            }
+
+            function clearHistory() {
+                if (getHistory().length === 0) {
+                    showToast('暂无历史记录');
+                    return;
+                }
+                saveHistory([]);
+                renderHistory();
+                showToast('已清空历史记录');
+            }
+
+            function renderHistory() {
+                const history = getHistory();
+                historyList.innerHTML = '';
+                if (history.length === 0) {
+                    historyList.innerHTML = '<div class="history-empty">暂无历史记录</div>';
+                    return;
+                }
+                history.forEach((item, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'history-item';
+                    div.setAttribute('role', 'button');
+                    div.setAttribute('tabindex', '0');
+                    div.setAttribute('aria-label', `翻译历史 ${index + 1}: ${item.source} → ${item.target}`);
+
+                    const sourceSpan = document.createElement('span');
+                    sourceSpan.className = 'h-source';
+                    sourceSpan.textContent = item.source;
+
+                    const arrowSpan = document.createElement('span');
+                    arrowSpan.className = 'h-arrow';
+                    arrowSpan.textContent = '→';
+
+                    const targetSpan = document.createElement('span');
+                    targetSpan.className = 'h-target';
+                    targetSpan.textContent = item.target;
+
+                    div.appendChild(sourceSpan);
+                    div.appendChild(arrowSpan);
+                    div.appendChild(targetSpan);
+
+                    div.addEventListener('click', () => {
+                        sourceInput.value = item.source;
+                        updateCharCount();
+                        performTranslation();
+                    });
+                    div.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            div.click();
+                        }
+                    });
+                    historyList.appendChild(div);
+                });
+            }
+
+            // ----- 复制 & 朗读 -----
+
+            function copyResult() {
+                const text = currentResult;
+                if (!text) {
+                    showToast('没有可复制的内容');
+                    return;
+                }
+                const plainText = text.replace(/<[^>]*>/g, '');
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(plainText)
+                        .then(() => showToast('✅ 已复制到剪贴板'))
+                        .catch(() => fallbackCopy(plainText));
+                } else {
+                    fallbackCopy(plainText);
+                }
+            }
+
+            function fallbackCopy(text) {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                textarea.style.left = '-9999px';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('✅ 已复制到剪贴板');
+                } catch (_) {
+                    showToast('复制失败，请手动复制');
+                }
+                document.body.removeChild(textarea);
+            }
+
+            function speakResult() {
+                const text = currentResult;
+                if (!text) {
+                    showToast('没有可朗读的内容');
+                    return;
+                }
+                const plainText = text.replace(/<[^>]*>/g, '');
+                if (!window.speechSynthesis) {
+                    showToast('您的浏览器不支持语音朗读');
+                    return;
+                }
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(plainText);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.95;
+                utterance.pitch = 1;
+                utterance.volume = 1;
+                utterance.onstart = () => { speakBtn.textContent = '⏹'; };
+                utterance.onend = () => { speakBtn.textContent = '🔊'; };
+                utterance.onerror = () => {
+                    speakBtn.textContent = '🔊';
+                    showToast('朗读出现问题');
+                };
+                window.speechSynthesis.speak(utterance);
+            }
+
+            function stopSpeaking() {
+                if (window.speechSynthesis) {
+                    window.speechSynthesis.cancel();
+                    speakBtn.textContent = '🔊';
+                }
+            }
+
+            // ----- 测试 AI 连接 -----
+
+            async function testConnection() {
+                const key = apiKeyInput.value.trim();
+                if (!key) {
+                    showTestResult(false, '请先填写 API 密钥');
+                    return;
+                }
+                const base = apiBaseInput.value.trim() || DEFAULTS.apiBase;
+                const model = modelInput.value.trim() || DEFAULTS.model;
+
+                // 使用一个简单的测试请求
+                const payload = {
+                    model: model,
+                    messages: [
+                        { role: 'user', content: 'Hello, please respond with "OK" if you can read this.' }
+                    ],
+                    max_tokens: 10
+                };
+
+                try {
+                    const resp = await fetch(base, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${key}`
+                        },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!resp.ok) {
+                        let errMsg = `HTTP ${resp.status}`;
+                        try {
+                            const errData = await resp.json();
+                            if (errData.error && errData.error.message) errMsg = errData.error.message;
+                            else if (errData.message) errMsg = errData.message;
+                        } catch (_) { /* ignore */ }
+                        throw new Error(errMsg);
+                    }
+                    const data = await resp.json();
+                    if (data.choices && data.choices.length > 0) {
+                        showTestResult(true, '✅ 连接成功！API 响应正常。');
+                    } else {
+                        showTestResult(false, '⚠️ 响应格式异常，请检查端点或模型。');
+                    }
+                } catch (err) {
+                    showTestResult(false, `❌ 连接失败: ${err.message}`);
+                }
+            }
+
+            function showTestResult(success, msg) {
+                testResult.style.display = 'block';
+                testResult.className = `test-result ${success ? 'success' : 'error'}`;
+                testResult.textContent = msg;
+            }
+
+            // ----- 设置模态框控制 -----
+
+            function openSettings() {
+                settingsModal.classList.add('open');
+                // 将当前配置填入 UI
+                applyConfigToUI();
+                testResult.style.display = 'none';
+                testResult.textContent = '';
+            }
+
+            function closeSettings() {
+                settingsModal.classList.remove('open');
+                // 从 UI 读取当前值，但不保存，让用户点击保存
+            }
+
+            // ----- 事件绑定 -----
+
+            // 翻译按钮
+            translateBtn.addEventListener('click', performTranslation);
+
+            // 清空按钮
+            clearBtn.addEventListener('click', () => {
+                clearInput();
+                hideResult();
+                stopSpeaking();
+                showToast('已清空');
+            });
+
+            function clearInput() {
+                sourceInput.value = '';
+                updateCharCount();
+                sourceInput.focus();
+            }
+
+            // 输入框事件
+            sourceInput.addEventListener('input', updateCharCount);
+            sourceInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
+                    e.preventDefault();
+                    performTranslation();
+                }
+                if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                    e.preventDefault();
+                    performTranslation();
+                }
+            });
+
+            // 复制 & 朗读
+            copyBtn.addEventListener('click', copyResult);
+            speakBtn.addEventListener('click', () => {
+                if (speakBtn.textContent === '⏹') {
+                    stopSpeaking();
+                    return;
+                }
+                speakResult();
+            });
+
+            // 历史清空
+            clearHistoryBtn.addEventListener('click', clearHistory);
+
+            // 设置触发
+            settingsTrigger.addEventListener('click', openSettings);
+            modalCloseBtn.addEventListener('click', closeSettings);
+            settingsModal.addEventListener('click', (e) => {
+                if (e.target === settingsModal) closeSettings();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && settingsModal.classList.contains('open')) {
+                    closeSettings();
+                }
+            });
+
+            // AI 开关（点击切换）
+            aiToggle.addEventListener('click', () => {
+                config.useAI = !config.useAI;
+                applyConfigToUI();
+                // 不自动保存，等用户保存
+            });
+            aiToggle.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    aiToggle.click();
+                }
+            });
+
+            // 保存设置
+            saveSettingsBtn.addEventListener('click', () => {
+                // 从 UI 读取
+                config.useAI = aiToggle.classList.contains('active');
+                config.apiKey = apiKeyInput.value.trim();
+                config.apiBase = apiBaseInput.value.trim() || DEFAULTS.apiBase;
+                config.model = modelInput.value.trim() || DEFAULTS.model;
+                config.systemPrompt = systemPromptInput.value.trim() || DEFAULTS.systemPrompt;
+                saveConfig();
+                closeSettings();
+            });
+
+            // 重置设置
+            resetSettingsBtn.addEventListener('click', () => {
+                if (confirm('确定要重置所有翻译设置为默认值吗？')) {
+                    resetConfig();
+                    closeSettings();
+                }
+            });
+
+            // 测试连接
+            testConnectionBtn.addEventListener('click', testConnection);
+
+            // ----- 初始化 -----
+
+            function init() {
+                loadConfig();
+                updateCharCount();
+                renderHistory();
+                sourceInput.focus();
+                console.log('🀄 智能翻译已加载，AI 状态:', config.useAI ? '开启' : '关闭');
+            }
+
+            window.addEventListener('beforeunload', () => {
+                if (window.speechSynthesis) window.speechSynthesis.cancel();
+            });
+
+            init();
+
+            // 暴露调试
+            window.__debug = {
+                config,
+                performTranslation,
+                testConnection,
+                resetConfig
+            };
+
+        })();
+    </script>
+</body>
+</html>
